@@ -5,6 +5,8 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 [![Inferencia Local CPU](https://img.shields.io/badge/Inference-llama.cpp%20CPU-green.svg)](src/rubric_grader/llm_client.py)
 
+**[Abrir la mesa de corrección en el navegador →](https://alexmontejodeluna.github.io/local-llm-rubric-grader-eval/)** · [Descargar HTML para usar sin conexión](https://github.com/alexmontejodeluna/local-llm-rubric-grader-eval/raw/refs/heads/main/docs/index.html)
+
 ## [Mesa de corrección · sesión de 50 minutos](docs/sesion.md)
 
 **¿Dejarías que un modelo te enseñara su nota antes de leer el código?** Abre [el ejercicio interactivo](docs/index.html) en un navegador tras descargarlo. Empieza por **SUB-12**, puntúa a ciegas y revela la justificación. Luego compara dos formas de priorizar la revisión. No requiere instalar Python ni un modelo.

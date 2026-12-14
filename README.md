@@ -1,5 +1,6 @@
 # Corrección Asistida de Prácticas de IA con LLM Locales y Rúbrica Analítica (`local-llm-rubric-grader-eval`)
 
+[![Tests](https://github.com/alexmontejodeluna/local-llm-rubric-grader-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/alexmontejodeluna/local-llm-rubric-grader-eval/actions/workflows/tests.yml)
 [![Licencia: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 [![Inferencia Local CPU](https://img.shields.io/badge/Inference-llama.cpp%20CPU-green.svg)](src/rubric_grader/llm_client.py)

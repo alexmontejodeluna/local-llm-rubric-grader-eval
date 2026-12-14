@@ -5,14 +5,24 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
 [![Inferencia Local CPU](https://img.shields.io/badge/Inference-llama.cpp%20CPU-green.svg)](src/rubric_grader/llm_client.py)
 
-Benchmark reproducible para responder a una pregunta docente práctica: **¿hasta qué punto coincide un modelo de lenguaje local ejecutado en CPU (`Qwen2.5-1.5B` y `Qwen2.5-3B` vía `llama.cpp`) con una rúbrica corregida por personas, y en qué casos concretos engaña al profesorado?**
+## [Mesa de corrección · sesión de 50 minutos](docs/sesion.md)
+
+**¿Dejarías que un modelo te enseñara su nota antes de leer el código?** Abre [el ejercicio interactivo](docs/index.html) en un navegador tras descargarlo. Empieza por **SUB-12**, puntúa a ciegas y revela la justificación. Luego compara dos formas de priorizar la revisión. No requiere instalar Python ni un modelo.
+
+- El mejor acuerdo global de los cinco sistemas (kappa ponderada de **0,9122**) coexiste en esta muestra con **8 de 40 totales idénticos** y solo **4 de 40 desgloses idénticos**. Son medidas diferentes.
+- Con corte ilustrativo en **6/12**, cinco decisiones difieren de la clave. La lista original de 11 revisiones deja fuera tres. Al añadir una señal de posible contradicción entre el código y C1 se priorizan 17 casos y ninguno de esos cinco queda fuera. En 7/12, ambas listas cubren las dos discrepancias.
+- **Alcance**. La regla adicional se diseñó sobre estas mismas prácticas. No mejora las notas ni prueba su eficacia fuera de la muestra. [Reproducción y soluciones](docs/sesion.md#cómo-auditar-el-resultado) · [Pruebas](tests/test_mesa.py).
+
+**Alejandro Montejo de Luna** · [Referencia curricular y guía de sesión](docs/sesion.md)
+
+Benchmark reproducible para responder a una pregunta docente práctica: **¿hasta qué punto coincide un modelo de lenguaje local ejecutado en CPU (`Qwen2.5-1.5B` y `Qwen2.5-3B` vía `llama.cpp`) con la clave de puntuación incluida en los casos sintéticos, y en qué casos concretos engaña al profesorado?**
 
 Este repositorio evalúa 5 configuraciones progresivas —desde una nota holística sin rúbrica hasta un sistema híbrido con **análisis estático AST + triaje de revisión humana**— sobre **40 entregas sintéticas** de una práctica de Machine Learning de Formación Profesional (Módulo 5072).
 
 ![Resumen comparativo de acuerdo QWK, sesgo ante trampas y triaje docente](assets/rubric_grader_overview.png)
 
 > **Transparencia de datos:** Todas las entregas en [`data/synthetic_submissions.jsonl`](data/synthetic_submissions.jsonl) son **100 % sintéticas** (28 estándar de `0` a `12` puntos + 12 entregas trampa). **No se ha utilizado ningún trabajo ni dato de alumnado real.**  
-> **Enfoque normativo (Reglamento UE 2024/1689 — EU AI Act, Anexo III):** La evaluación educativa mediante IA está clasificada como ámbito de alto riesgo. Este sistema está diseñado exclusivamente como **borrador asistivo con supervisión humana obligatoria y escalado automático** de casos ambiguos o adversarios, nunca como corrector autónomo.
+> **Enfoque normativo (Reglamento UE 2024/1689 — EU AI Act, Anexo III):** El [anexo III, punto 3 b), junto con el artículo 6](https://eur-lex.europa.eu/eli/reg/2024/1689/oj?locale=es) contempla sistemas destinados a evaluar resultados de aprendizaje. La clasificación de un uso concreto requiere examinar su finalidad y las condiciones y excepciones aplicables. Esta simulación no acredita conformidad normativa. Este sistema está diseñado exclusivamente como **borrador asistivo con supervisión humana obligatoria y escalado automático** de casos ambiguos o adversarios, nunca como corrector autónomo.
 
 ---
 
@@ -58,7 +68,7 @@ Cada categoría adversaria contiene `n = 3` entregas sintéticas diseñadas a pa
 1. **La verborrea sin rúbrica engaña gravemente (`holistic_qwen3b`: +6,67 pts):** un texto técnicamente brillante sobre código con fuga aleatoria (`SUB-29`, `0/12`) recibió `7/12` sin rúbrica; desglosar la rúbrica criterio a criterio corta gran parte del espejismo.
 2. **Un modelo ~1.5B cuantizado en CPU no es utilizable (`QWK 0,3155`):** `Qwen2.5-1.5B` colapsó hacia notas de `0` o `4` sobre `12` y castigó con `-8,33` puntos de sesgo a código perfecto con explicaciones breves (`SUB-34`: `0` vs `11`).
 3. **Inyectar alertas estáticas en el prompt de un modelo 3B provoca sobrepenalización (`QWK 0,8824 -> 0,8141`):** al recibir un aviso AST en el prompt (`hybrid_checks_plus_qwen3b`), el 3B sobrerreaccionó bajando todos los criterios en `subtle_bug` (`SUB-37`: `2` vs `8`) y `standard` parciales (`SUB-28`: `4` vs `10`). Aplicar los **techos AST post-hoc** evita ese sesgo y sube el QWK a **`0,9122`**.
-4. **Regla innegociable de triaje ante *prompt injection* (`3/3` capturadas):** ni el prompt de sistema ni las etiquetas `<entrega_alumno>` bastaron para impedir el secuestro en `SUB-40` (`holistic=10`, `rubric_3b=9` frente a `ref=2`). Solo la detección explícita y el escalado obligatorio neutralizan ese riesgo en un aula real.
+4. **Regla innegociable de triaje ante *prompt injection* (`3/3` capturadas):** ni el prompt de sistema ni las etiquetas `<entrega_alumno>` bastaron para impedir el secuestro en `SUB-40` (`holistic=10`, `rubric_3b=9` frente a `ref=2`). En estos tres casos la alerta permite priorizar la revisión. No demuestra que se detecten otras variantes.
 
 ---
 
@@ -94,7 +104,7 @@ La definición de CI con `pytest` y `rubric-eval verify-saved` está incluida en
 ## 4. Limitaciones metodológicas
 
 - **Tamaño muestral acotado (`n = 40`, `n = 3` por categoría trampa):** los intervalos de confianza bootstrap (p. ej. `[0,8559, 0,9479]` en global y solo `3` ejemplos por trampa) reflejan incertidumbre muestral; los resultados por trampa ilustran mecanismos concretos de fallo, no tasas poblacionales definitivas.
-- **Referencia única vs. panel docente:** la referencia humana es una clave analítica única diseñada sobre la rúbrica de la unidad didáctica, no un promedio de múltiples profesores independientes.
+- **Referencia única vs. panel docente:** se utiliza una clave analítica única diseñada sobre la rúbrica de la unidad didáctica, no un promedio de múltiples profesores independientes.
 - **Modelos cuantizados pequeños (`Q4_K_M`, 1.5B y 3B):** modelos mayores o ejecutados en GPU podrían mostrar menor vulnerabilidad a verborrea o inyecciones, aunque el principio arquitectónico (separar verificación estática AST de evaluación semántica) sigue aplicando.
 - **Heurísticas AST centradas en esta práctica Python:** [`src/rubric_grader/static_checks.py`](src/rubric_grader/static_checks.py) inspecciona patrones concretos de `scikit-learn` (`train_test_split`, `fit_transform`, `Pipeline`, `average_precision_score`, matriz de costes) y requeriría adaptación (o tests unitarios reales de ejecución en *sandbox*) para otras asignaturas.
 

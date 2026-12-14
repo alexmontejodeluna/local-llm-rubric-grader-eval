@@ -1,0 +1,92 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Alejandro Montejo de Luna">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e38;background:#f4f4ed;font:17px/1.53 system-ui,sans-serif;--accent:#006856;--mark:#c8f481}
+main,header,footer{width:min(1120px,93%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:21px 0;border-bottom:1px solid #b5c5bf}footer{margin-top:24px;padding:20px 0 42px;border-top:1px solid #b5c5bf}
+small,.small,footer,summary{font-size:.87rem}small,footer,.small{color:#48616b}.eyebrow{letter-spacing:.11em;font:700 .77rem/1.6 system-ui;color:var(--accent);text-transform:uppercase}
+h1,h2,h3,p{margin:0 0 .75rem}h1{font-size:clamp(2rem,4.4vw,3.8rem);line-height:1.04;letter-spacing:-.05em;margin:28px 0 14px}h2{font-size:1.46rem;line-height:1.18;letter-spacing:-.022em}h3{font-size:1.09rem;margin-top:1.1em}
+section,article,.card{background:white;border:1px solid #d3ddd7;border-radius:16px;padding:clamp(15px,2.4vw,28px);min-width:0}section,.grid{margin-top:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+label{display:block;font-weight:600}select,input,button,.link{border:1px solid #aebfb9;border-radius:8px;font:inherit;color:inherit;padding:.45rem .68rem;background:white;max-width:100%}select,button,summary,input[type=checkbox]{cursor:pointer}
+button,.link{font-weight:650;font-size:.95rem;text-decoration:none}button:hover,.link:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.primary{color:white;background:var(--accent);border-color:var(--accent)}:focus-visible{outline:3px solid #df771f;outline-offset:3px}input[type=checkbox]{width:1.1em;height:1.1em;vertical-align:middle;accent-color:var(--accent)}
+pre,.mono{font: .9rem/1.55 ui-monospace,Consolas,monospace}pre{padding:16px;border-radius:11px;background:#102e36;color:#edf6f1;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:3}summary{color:var(--accent);font-weight:bold;padding:.65rem 0}details{border-top:1px solid #d3ddd7;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}td,th{padding:10px 6px;border-bottom:1px solid #d3ddd7;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:.83rem}td select{min-width:64px}
+.scroll{overflow:auto}.note{border-left:4px solid var(--accent);background:#eff6f2;border-radius:4px;padding:12px 14px;margin:12px 0;overflow-wrap:anywhere}.stats{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin:18px 0}.stats div{padding:16px 18px;background:#142e38;border-radius:12px;color:#fff;font-size:.92rem}.stats b{font-variant-numeric:tabular-nums;display:block;font-size:clamp(1.45rem,3vw,2.25rem);color:var(--mark);letter-spacing:-.04em}
+.warning{color:#85350e;font-weight:650}.controls{margin:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}a{color:var(--accent)}[hidden]{display:none!important}
+@media(max-width:790px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr;gap:7px}.stats div{display:flex;align-items:center;gap:12px;padding:10px 13px}body{font-size:16px}td,th{padding:8px 3px}}
+@media print{body{background:white;font-size:11pt}button,.link{display:none}.grid{display:block}section,article,.stats div,pre{color:black;background:white;break-inside:avoid}.stats b{color:black}.scroll{overflow:visible}details>*{display:block}}
+</style>
+<title>Antes de ver la nota · Taller docente</title></head><body>
+<header><strong class="eyebrow">FP 5072 &nbsp; / &nbsp; Mesa de corrección</strong><small>Casos sintéticos · Funciona sin conexión</small></header>
+<main><h1>¿Qué dice el código?</h1>
+<p>Puntúa sin ver la sugerencia de la IA. Después, contrasta cada criterio con el borrador y la clave del ejercicio.</p>
+<div class="grid"><article>
+<div class="row"><label for="case">01 &nbsp; Entrega</label><select id="case"></select></div>
+<details><summary>Leer enunciado y rúbrica completa</summary><pre id="task"></pre><pre id="rubric"></pre></details>
+<h3>Explicación de la entrega</h3><p id="reason"></p>
+<pre id="code"></pre>
+<small>Lee el código como texto. Ninguna entrega se ejecuta.</small>
+</article><article>
+<h2>02 &nbsp; Tu valoración</h2>
+<p class="small">De 0 a 3 por criterio. Apoya cada decisión en una línea del código o en una omisión concreta.</p>
+<form id="score"><div class="scroll"><table><thead><tr><th>Criterio</th><th>Tú</th><th>IA¹</th><th>Clave</th></tr></thead><tbody id="marks"></tbody>
+<tfoot><tr><th>Total / 12</th><td id="own">—</td><td id="machine">—</td><td id="key">—</td></tr></tfoot></table></div>
+<div class="controls"><button type="submit" class="primary">Contrastar notas</button><button type="button" id="next">Otro caso</button></div></form>
+<p class="small">¹ Borrador de Qwen2.5 3B con controles posteriores. Las selecciones se conservan solo mientras tengas abierta esta página.</p>
+<div id="answer" hidden aria-live="polite">
+<h3>Justificación del modelo antes de los controles</h3><p id="feedback"></p>
+<h3>Notas de la clave</h3><p id="notes"></p><div class="note" id="review"></div>
+<p class="small">Si discrepas de la clave, documenta por qué. En SUB-12, debate si usar recall además de accuracy merece más de un punto en C2.</p></div>
+</article></div>
+<section><div class="eyebrow">Simulación retrospectiva · 40 prácticas</div>
+<h2>03 &nbsp; ¿Qué revisarías primero?</h2>
+<p>El corte determina qué diferencias cambian la decisión. La lista de prioridad original ya viene fijada por el experimento. La regla adicional busca contradicciones en C1.</p>
+<div class="controls"><label>Corte ilustrativo &nbsp; <select id="cut"></select></label>
+<label><input type="checkbox" id="expand"> Ampliar la revisión de C1</label></div>
+<div class="stats" aria-live="polite"><div><b id="q"></b>en revisión prioritaria</div><div><b id="d"></b>decisiones distintas</div><div><b id="m"></b>discrepancias fuera de la lista</div></div>
+<p id="outside" class="note"></p>
+<details><summary>Ver casos, regla y límites</summary><p id="queue"></p><p id="diff"></p>
+<p>La regla añade casos con C1 de 0 o 1 cuando el análisis estático detecta tanto división temporal como Pipeline. Una coincidencia de patrones no demuestra que estén bien usados. La regla se diseñó tras mirar los mismos datos. No modifica ninguna nota. Todo borrador requiere una decisión docente.</p>
+<p id="kappa"></p></details>
+</section>
+</main><footer><strong>Alejandro Montejo de Luna</strong><span>Demostración didáctica · Sin datos de estudiantes</span><button onclick="window.print()">Imprimir</button></footer>
+<script>
+'use strict';
+const data=__DATA__, el=id=>document.getElementById(id), set=(id,x)=>el(id).textContent=x;
+const labels=['C1 · Partición y fuga','C2 · Métricas','C3 · Costes','C4 · Coherencia'], sessions=new Map();
+const picker=el('case'), cut=el('cut'), extra=el('expand');
+for(const c of data.cases)picker.add(new Option(c.id,c.id));
+for(let t=1;t<=12;t++)cut.add(new Option(t+' / 12',String(t)));
+picker.value='SUB-12'; cut.value='6';
+set('task',data.task);set('rubric',data.rubric);
+const fields=labels.map((title,i)=>{
+ const row=el('marks').insertRow();row.insertCell().textContent=title;
+ const input=document.createElement('select');input.required=true;input.setAttribute('aria-label',title);
+ input.add(new Option('—',''));for(let j=0;j<=3;j++)input.add(new Option(j,j));
+ row.insertCell().append(input);row.insertCell().id='a'+i;row.insertCell().id='b'+i;
+ input.onchange=()=>{sessions.set(picker.value,{scores:fields.map(s=>s.value),open:false});show()};return input;
+});
+function show(){
+ const c=data.cases.find(x=>x.id===picker.value), s=sessions.get(c.id)||{scores:['','','',''],open:false};
+ set('reason',c.explanation);set('code',c.code);
+ const sum=v=>v.reduce((a,b)=>a+Number(b),0);
+ fields.forEach((f,i)=>{f.value=s.scores[i];set('a'+i,s.open?c.draft[i]:'—');set('b'+i,s.open?c.ref[i]:'—')});
+ set('own',s.scores.includes('')?'—':sum(s.scores));set('machine',s.open?sum(c.draft):'—');set('key',s.open?sum(c.ref):'—');
+ el('answer').hidden=!s.open;set('feedback',s.open?c.feedback:'');set('notes',s.open?c.notes:'');
+ set('review',s.open?('Prioridad inicial · '+(c.flag?'Sí. '+c.reasons.join(' · '):'No.')+' Con ampliación · '+(c.flag||c.extra?'Sí.':'No.')):'');
+}
+el('score').onsubmit=e=>{e.preventDefault();sessions.set(picker.value,{scores:fields.map(s=>s.value),open:true});show()};
+picker.onchange=show;el('next').onclick=()=>{picker.selectedIndex=(picker.selectedIndex+1)%picker.length;show();picker.focus()};
+function update(){
+ const r=data.scenarios[cut.value][Number(extra.checked)];
+ set('q',r.queue.length+' / '+data.cases.length);set('d',r.disagreements.length);set('m',r.missed.length);
+ set('outside',r.missed.length?'Fuera de la lista · '+r.missed.join(', '):'La lista cubre todas las discrepancias de corte en esta muestra. Aún puede haber errores de puntuación.');
+ set('queue','Prioridad · '+r.queue.join(', '));set('diff','Cambios de decisión · '+(r.disagreements.join(', ')||'Ninguno'));
+ const m=data.metrics.hybrid_posthoc_qwen3b;
+ set('kappa','Kappa cuadrática ponderada = '+m.qwk.toLocaleString('es-ES',{maximumFractionDigits:4})+'. Coinciden exactamente '+m.exact+' totales de '+data.cases.length+'. La clave es única. No se midió el acuerdo entre docentes.');
+}
+cut.onchange=extra.onchange=update;show();update();
+</script></body></html>
